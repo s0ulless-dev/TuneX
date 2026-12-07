@@ -1,0 +1,15 @@
+{
+  "name": "tunex-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Типы и сборка фронтенда TuneX (окружение для cargo tauri dev)",
+  "license": "MIT",
+  "scripts": {
+    "ts:check": "tsc -p tsconfig.json --noEmit",
+    "ts:emit": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.0.0",
+    "typescript": "^5.5.0"
+  }
+}
