@@ -1,0 +1,362 @@
+{
+  "tweaks": [
+    {
+      "id": "responsiveness-hardware-gpu-scheduling",
+      "title": "Включить планирование графического процессора с аппаратным ускорением",
+      "description": "Параметр HwSchMode переводит планирование задач GPU с программного планировщика Windows на встроенный планировщик видеокарты: снижаются накладные задержки CPU→GPU, что заметно в играх и 3D-задачах. Требует совместимый GPU и драйвер WDDM 3.0+; значение 2 — «включено», значение 1 — «выключено». После смены нужна перезагрузка.",
+      "category": "responsiveness",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/direct3d12/hardware-accelerated-gpu-scheduling"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "value_name": "HwSchMode",
+          "kind": "dword",
+          "desired": 2
+        }
+      ]
+    },
+    {
+      "id": "responsiveness-priority-program",
+      "title": "Сместить приоритет планировщика в сторону активных программ",
+      "description": "Параметр Win32PrioritySeparation управляет балансом квантов процессора между активным приложением и фоновыми процессами. Шестнадцатеричное значение 0x1A (26) — рекомендуемое сочетание «короткие кванты + переменная длина + повышенный приоритет переднего плана», даёт более отзывчивый интерфейс под нагрузкой. Дефолт 0x2 — сброс к штатному поведению Windows.",
+      "category": "responsiveness",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/troubleshoot/windows-server/performance/windows-server-2016-standard-foreground-performance"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\PriorityControl",
+          "value_name": "Win32PrioritySeparation",
+          "kind": "dword",
+          "desired": 26
+        }
+      ]
+    },
+    {
+      "id": "responsiveness-menu-show-delay",
+      "title": "Ускорить открытие меню",
+      "description": "Параметр MenuShowDelay задаёт задержку в миллисекундах перед показом вложенных меню. Стандартное значение — 400 мс; 20 мс делает раскрытие подменю практически мгновенным, заметнее всего в меню «Пуск» и контекстных меню Проводника.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/shell/registry-keys-related-to-desktop-shortcuts"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Control Panel\\Desktop",
+          "value_name": "MenuShowDelay",
+          "kind": "string",
+          "desired": "20"
+        }
+      ]
+    },
+    {
+      "id": "responsiveness-explorer-startup-delay",
+      "title": "Убрать стартовую задержку автозагрузки Проводника",
+      "description": "Параметр StartupDelayInMSec из ветки Serialize задаёт искусственную задержку запуска элементов автозагрузки после входа в систему. Значение 0 убирает задержку: автозагрузка пользовательских программ и виджетов Проводника стартует сразу после входа.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/troubleshoot/windows-client/performance/startup-process-performance"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize",
+          "value_name": "StartupDelayInMSec",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "responsiveness-enable-seconds-in-clock",
+      "title": "Показывать секунды в часах панели задач",
+      "description": "Параметр ShowSecondsInSystemClock выводит секунды в часах панели задач Windows 10/11. Удобно для контроля таймеров; несущественный рост нагрузки от обновления часов каждую секунду.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-clock"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "value_name": "ShowSecondsInSystemClock",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "responsiveness-taskbar-end-task",
+      "title": "Включить пункт «Завершить задачу» в панели задач",
+      "description": "Параметр TaskbarEndTask добавляет в контекстное меню значка приложения на панели задач команду мгновенного завершения зависшего процесса — без открытия Диспетчера задач.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-taskbar"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "value_name": "TaskbarEndTask",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "network-disable-dnscache-multicast",
+      "title": "Отключить многоадресное разрешение имён (LLMNR/mDNS)",
+      "description": "Параметр EnableMulticast в параметрах службы DNS-клиента отключает одноранговые протоколы разрешения имён LLMNR и mDNS в локальной сети. Эти протоколы часто используются для перехвата имён в недоверенных сетях (атака LLMNR/NBT-NS poisoning); в домашних сетях без домена они практически не нужны. Разрешение имён через DNS-сервер не затрагивается.",
+      "category": "network",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/dns/about-dns"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Services\\Dnscache\\Parameters",
+          "value_name": "EnableMulticast",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "network-disable-wifi-sense",
+      "title": "Отключить Wi-Fi Sense: автоотчёт о хотспотах",
+      "description": "Параметры AllowWiFiHotSpotReporting и AllowAutoConnectToWiFiSenseHotspots запрещают Windows сообщать о найденных открытых точках доступа в Microsoft и автоматически подключаться к хотспотам, к которым подключались другие пользователи. Обычное подключение к Wi-Fi и сохранённые сети не затрагиваются.",
+      "category": "network",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting",
+          "value_name": "value",
+          "kind": "dword",
+          "desired": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots",
+          "value_name": "value",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "system-disable-8dot3-names",
+      "title": "Отключить создание коротких имён 8.3 на томах NTFS",
+      "description": "Короткие имена в формате 8.3 (TEST~1.TXT) нужны только очень старым DOS-программам. Их создание уменьшает производительность файловой системы на каталогах с множеством файлов. Значение 2 (по умолчанию для системы — создавать только на системном томе? фактически 2 = отключено для всех томов в новых системах) — этот твик устанавливает значение 1, полностью отключающее генерацию имён 8.3. Уже созданные короткие имена не удаляются. Существующие ярлыки с короткими именами могут перестать разрешаться.",
+      "category": "system",
+      "risk": "advanced",
+      "references": [
+        "https://learn.microsoft.com/troubleshoot/windows-server/backup-and-storage/deprecate-8-dot3-short-name-handling"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "value_name": "NtfsDisable8dot3NameCreation",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "system-disable-last-access-update",
+      "title": "Отключить запись времени последнего доступа к файлам",
+      "description": "NTFS при каждом чтении файла обновляет атрибут «время доступа», порождая лишние метаданные на диск. Системная рекомендация для томов NTFS (значение 0x80000002 — «отключено, системное управление»). Ускоряет операции с большим числом мелких файлов; программы, опирающиеся на время доступа (редкие бэкап-утилиты), могут работать иначе. Режим сна и сам сон ПК не затрагиваются.",
+      "category": "system",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/fileio/file-times"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "value_name": "NtfsDisableLastAccessUpdate",
+          "kind": "dword",
+          "desired": 2147483650
+        }
+      ]
+    },
+    {
+      "id": "system-disable-maps-update",
+      "title": "Отключить автообновление карт",
+      "description": "Параметр AutoUpdateEnabled в ветке SYSTEM\\Maps запрещает фоновое обновление офлайн-карт Windows (службы Maps). Офлайн-карты, если они загружены, продолжают работать, но перестают обновляться автоматически. Если картами вы не пользуетесь — это чисто фоновая нагрузка.",
+      "category": "system",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\Maps",
+          "value_name": "AutoUpdateEnabled",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "services-disable-diagnostics-hub",
+      "title": "Перевести сборщик диагностических данных в отключённый режим",
+      "description": "Служба «diagnosticshub.standardcollector.service» собирает диагностические данные Visual Studio и Windows SDK на машине. На компьютере без разработки под Visual Studio она не нужна. Твик переводит службу в отключённый режим: сбор диагностических данных прекращается.",
+      "category": "services",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/visualstudio/test/collect-diagnostic-data"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "diagnosticshub.standardcollector.service",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "services-disable-diagsvc",
+      "title": "Отключить службу диагностических сценариев diagsvc",
+      "description": "Служба «Diagnostic Policy Service»-родственная diagsvc выполняет диагностику сети и системы по требованию. Твик отключает её: сценарии автоматической диагностики перестают запускаться фоном. Ручную диагностику из «Параметров» можно запустить вручную, когда она понадобится.",
+      "category": "services",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows-server/administration/windows-commands/sc-config"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "diagsvc",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "services-disable-dps",
+      "title": "Отключить службу политики диагностики",
+      "description": "Служба «Diagnostic Policy Service» (DPS) включает диагностику проблем Windows и применяется для автоматического исправления известных неисправностей. Отключение прекращает фоновую диагностику, но приложения продолжают работать. Настроенную под себя диагностику компонентов Windows придётся запускать вручную.",
+      "category": "services",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows-server/administration/windows-commands/sc-config"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "DPS",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "services-disable-sysmain",
+      "title": "Отключить службу SysMain",
+      "description": "Служба SysMain (бывший Superfetch) держит в памяти часто используемые страницы для ускорения повторного запуска программ, что на машинах с HDD/SSD малого объёма иногда вызывает фоновую нагрузку диска. Отключение прекращает предзагрузку; программы продолжают запускаться как обычно. На машинах с большим объёмом ОЗУ и быстрым SSD прироста не даёт — можно вернуть.",
+      "category": "services",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/w8cookbook/superfetch--prefetch--and-memory-management"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "SysMain",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "services-disable-wercplsupport",
+      "title": "Отключить элемент панели управления отчётами о проблемах",
+      "description": "Служба wercplsupport обслуживает апплет «Проблемы и отчёты» панели управления: загружает списки решений от Microsoft при открытии страницы. Отключение убирает фоновые запуски; отчёты о сбоях самих приложений продолжает собирать служба WerSvc (её режим управляется твиком ошибках-отчётах в разделе приватности).",
+      "category": "services",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/wer/wer-overview"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "wercplsupport",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "privacy-disable-diagtrack-autologger",
+      "title": "Отключить автологгер Diagtrack-Listener",
+      "description": "Дополнение к отключению службы DiagTrack: автологгер «Diagtrack-Listener» в подсистеме WMI Autologger запускает сбор диагностических событий с момента загрузки. Значение Start = 0 отключает запись трассировки ещё до старта службы, закрывая период «до запуска службы». Для работы Windows не обязателен.",
+      "category": "privacy",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+          "value_name": "Start",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-disable-perapp-virtualization",
+      "title": "Отключить перехватчик мерцающих приложений luafv",
+      "description": "Драйвер luafv («LuaFS virtualization», часть подсистемы записи UAC-виртуализации) перенаправляет запись старых приложений в виртуальные хранилища. Отключение драйвера уменьшает накладные расходы файловой системы, но старые приложения, пишущие в Program Files, начнут писать в реальный путь. Драйвер остаётся в системе; твик обратим.",
+      "category": "system",
+      "risk": "advanced",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/secauthz/virtualization"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Services\\luafv",
+          "value_name": "Start",
+          "kind": "dword",
+          "desired": 4
+        }
+      ]
+    }
+  ]
+}

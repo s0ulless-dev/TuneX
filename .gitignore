@@ -1,0 +1,32 @@
+# Rust / Tauri v2
+src-tauri/target/
+src-tauri/gen/
+target/
+**/*.rs.bk
+
+# Сгенерированный фронтенд (источник — src/main.ts)
+src/main.js
+src/main.js.map
+dist/
+
+# Пользовательские данные приложения
+src-tauri/backup.json
+src-tauri/*.log
+*.log
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+
+# Редакторы и ОС
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Локальные рабочие заметки (не часть репозитория)
+raw_win_facts.txt

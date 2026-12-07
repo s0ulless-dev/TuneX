@@ -2,11 +2,13 @@
 // прав через UAC при обычном запуске собранного TuneX.exe.
 // Механизм: learn.microsoft.com/windows/win32/sbscs/application-manifests
 //
-// Важный нюанс: tauri-build линкует свой ресурс во все бинарники пакета,
-// включая тестовые — манифест requireAdministrator в тестах вызвал бы
-// ошибку запуска «требуется повышение» (ERROR_ELEVATION_REQUIRED).
-// Поэтому у tauri-build манифест отключён, а наш встраивается только
-// в исполняемые файлы (cargo:rustc-link-arg-bins не затрагивает тесты).
+// Важный нюанс: resource.lib от tauri-build (иконки и манифест) линкуется
+// во ВСЕ бинарники пакета, включая тестовые, поэтому у tauri-build манифест
+// отключён (new_without_app_manifest), а наш встраивается линковочными
+// аргументами cargo:rustc-link-arg-bins — они применяются только к bin-целям,
+// и `cargo test` не требует повышения прав (без os error 740).
+// /MANIFESTUAC:NO убирает дефолтный UAC-фрагмент линкера (asInvoker):
+// без него mt.exe видит два конфликтующих уровня прав (c1010001).
 
 use std::path::Path;
 
@@ -52,7 +54,7 @@ fn main() {
     tauri_build::try_build(tauri_build::Attributes::new().windows_attributes(attributes))
         .expect("не удалось выполнить tauri-build");
 
-    // UAC-манифест — только в бинарник приложения и только для тулчейна MSVC.
+    // Манифест нужен только на Windows; тип значения линковщик понимает в MSVC.
     let env_msvc = std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
     let target_windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
     if !(env_msvc && target_windows) {
@@ -63,10 +65,11 @@ fn main() {
     let manifest_path = Path::new(&out_dir).join("tunex-app.manifest");
     std::fs::write(&manifest_path, APP_MANIFEST).expect("манифест должен записываться");
 
-    // /MANIFESTUAC:NO убирает дефолтный UAC-фрагмент линкера (asInvoker):
-    // без него mt.exe видит два конфликтующих уровня прав (c1010001).
-    // /MANIFEST:EMBED,ID=1 заменяет дефолтный манифест линкера на наш.
+    // /MANIFEST:EMBED,ID=1 заменяет дефолтный манифест rustc на наш.
     println!("cargo:rustc-link-arg-bins=/MANIFESTUAC:NO");
     println!("cargo:rustc-link-arg-bins=/MANIFEST:EMBED,ID=1");
-    println!("cargo:rustc-link-arg-bins=/MANIFESTINPUT:{}", manifest_path.display());
+    println!(
+        "cargo:rustc-link-arg-bins=/MANIFESTINPUT:{}",
+        manifest_path.display()
+    );
 }

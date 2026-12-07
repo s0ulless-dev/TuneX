@@ -1,0 +1,304 @@
+{
+  "tweaks": [
+    {
+      "id": "privacy-telemetry-language-optout",
+      "title": "Не отправлять список языков браузера в Microsoft",
+      "description": "Windows использует список предпочитаемых языков браузера для подбора рекомендаций и рекламы. Параметр HttpAcceptLanguageOptOut запрещает передачу этого списка в Microsoft. Язык интерфейса сайтов и программ не меняется — блокируется только телеметрическое использование списка языков.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Control Panel\\International\\User Profile",
+          "value_name": "HttpAcceptLanguageOptOut",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "privacy-tailored-experiences-off",
+      "title": "Отключить персонализированные рекомендации на основе диагностики",
+      "description": "Параметр «Персонализированные возможности» разрешает использовать диагностические данные устройства для подбора советов, подсказок и рекламы Windows. Отключение прекращает подбор контента по диагностике; сам объём собираемых данных регулируется соседним твиком об уровне телеметрии.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "value_name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-input-personalization-off",
+      "title": "Запретить персонализацию ввода и рукописного ввода",
+      "description": "Подсистема персонализации ввода накапливает словарь печати и рукописного ввода и может отправлять его в Microsoft для улучшения распознавания. Политики запрещают неявный сбор данных при наборе и письме от руки, а также отключают саму подсистему персонализации ввода. Набор текста и подсказки клавиатуры продолжают работать на локальном словаре.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-inputpersonalization"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Policies\\Microsoft\\InputPersonalization",
+          "value_name": "RestrictImplicitInkCollection",
+          "kind": "dword",
+          "desired": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Policies\\Microsoft\\InputPersonalization",
+          "value_name": "RestrictImplicitTextCollection",
+          "kind": "dword",
+          "desired": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "Software\\Policies\\Microsoft\\InputPersonalization",
+          "value_name": "RestrictImplicitInkCollection",
+          "kind": "dword",
+          "desired": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "Software\\Policies\\Microsoft\\InputPersonalization",
+          "value_name": "RestrictImplicitTextCollection",
+          "kind": "dword",
+          "desired": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
+          "value_name": "AllowInputPersonalization",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-online-speech-off",
+      "title": "Отключить облачное распознавание речи",
+      "description": "Параметр «Онлайн-распознавание речи» определяет, отправляется ли голос в облачную службу Microsoft для обработки. Отключение оставляет только локальное распознавание там, где оно доступно; микрофон не отключается, явный голосовой ввод продолжает работать там, где поддерживается локальное распознавание.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+          "value_name": "HasAccepted",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-voice-activation-off",
+      "title": "Запретить приложениям голосовую активацию",
+      "description": "Политики голосовой активации запрещают приложениям прослушивать ключевые слова в фоне и на экране блокировки. Микрофон не отключается: программы продолжают слушать только после явного вызова голосового ввода.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "value_name": "AgentActivationEnabled",
+          "kind": "dword",
+          "desired": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "value_name": "AgentActivationOnLockScreenEnabled",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-app-access-deny-all",
+      "title": "Запретить приложениям доступ к личным данным политикой",
+      "description": "Шестнадцать административных политик «Разрешить приложениям доступ к…» переводятся в значение 2 — принудительный запрет для всех приложений: местоположение, календарь, контакты, почта, сообщения, телефон, история вызовов, радио, задачи, доверенные устройства, голосовая активация (обычная и на экране блокировки), диагностика приложений, синхронизация с устройствами и учётные записи. Индивидуальные переключатели в «Параметрах» при этом блокируются — управление остаётся только в TuneX.",
+      "category": "privacy",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-privacy"
+      ],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessAccountInfo", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessCalendar", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessCallHistory", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessContacts", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessEmail", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessLocation", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessMessaging", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessMotion", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessPhone", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessRadios", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessTasks", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsAccessTrustedDevices", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsActivateWithVoice", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsActivateWithVoiceAboveLock", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsGetDiagnosticInfo", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy", "value_name": "LetAppsSyncWithDevices", "kind": "dword", "desired": 2 }
+      ]
+    },
+    {
+      "id": "privacy-settings-sync-off",
+      "title": "Запретить синхронизацию параметров между устройствами",
+      "description": "Групповые политики ветки SettingSync принудительно выключают синхронизацию всех групп параметров (приложения, пароли, темы, язык, браузер, старт-экран и настройки Windows) под учётной записью Microsoft и запрещают пользователю включать её обратно. Локальные учётные записи, где синхронизация и так недоступна, не затрагиваются.",
+      "category": "privacy",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-settingsync"
+      ],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableApplicationSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableApplicationSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableAppSyncSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableAppSyncSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableCredentialsSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableCredentialsSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableDesktopThemeSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableDesktopThemeSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisablePersonalizationSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisablePersonalizationSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableStartLayoutSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableStartLayoutSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableWebBrowserSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableWebBrowserSettingSyncUserOverride", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableWindowsSettingSync", "kind": "dword", "desired": 2 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync", "value_name": "DisableWindowsSettingSyncUserOverride", "kind": "dword", "desired": 1 }
+      ]
+    },
+    {
+      "id": "privacy-consumer-features-off",
+      "title": "Отключить потребительские функции, предложения приложений и Windows Spotlight",
+      "description": "Политики CloudContent запрещают Windows автоматически предлагать и устанавливать сторонние приложения и сервисы партнёров, убирают предложения сторонних приложений из «Пуска» и Windows Spotlight (экран блокировки, «Центр уведомлений», приветствие и настройки), а также отключают всплывающие советы. Загрузка приложений из Microsoft Store вручную продолжает работать.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-cloudcontent"
+      ],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableWindowsConsumerFeatures", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableSoftLanding", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableThirdPartySuggestions", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableWindowsSpotlightFeatures", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableWindowsSpotlightOnActionCenter", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableWindowsSpotlightOnSettings", "kind": "dword", "desired": 1 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent", "value_name": "DisableWindowsSpotlightWindowsWelcomeExperience", "kind": "dword", "desired": 1 }
+      ]
+    },
+    {
+      "id": "privacy-cdm-suggested-content-off",
+      "title": "Отключить рекомендуемый контент и тихую установку приложений",
+      "description": "Диспетчер доставки контента (Content Delivery Manager) отвечает за «рекомендованные» приложения, советы, подсказки и тихую загрузку сторонних приложений из Microsoft Store. Твик выключает переключатели этой подсистемы, включая отдельные каналы SubscribedContent: меню «Пуск», экран блокировки и уведомления перестают предлагать контент Microsoft и партнёров.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "ContentDeliveryAllowed", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "RemediationRequired", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SilentInstalledAppsEnabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SoftLandingEnabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContentEnabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-202914Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-280810Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-280811Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-280815Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-310093Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-314559Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-314563Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-338387Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-338388Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-338389Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-338393Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-353694Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SubscribedContent-353696Enabled", "kind": "dword", "desired": 0 },
+        { "type": "registry", "hive": "HKCU", "key_path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager", "value_name": "SystemPaneSuggestionsEnabled", "kind": "dword", "desired": 0 }
+      ]
+    },
+    {
+      "id": "privacy-feedback-notifications-off",
+      "title": "Перестать запрашивать отзывы о Windows",
+      "description": "Политика «Не показывать уведомления обратной связи» убирает всплывающие опросы «Как вам Windows?» и сходные запросы оценки. Форма обратной связи в «Центре отзывов» остаётся доступной вручную.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-datacollection"
+      ],
+      "actions": [
+        { "type": "registry", "hive": "HKLM", "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection", "value_name": "DoNotShowFeedbackNotifications", "kind": "dword", "desired": 1 }
+      ]
+    },
+    {
+      "id": "privacy-dmwappush-service-off",
+      "title": "Отключить службу синхронизации push-уведомлений и телеметрии",
+      "description": "Служба dmwappushservice используется подсистемами телеметрии и WAP-push для доставки данных на устройствах с мобильной связью. На настольном ПК без WAP-подписок она не используется. Отключение прекращает её фоновую работу.",
+      "category": "privacy",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        { "type": "service", "service_name": "dmwappushservice", "desired_start": "disabled", "stop_before_change": true }
+      ]
+    },
+    {
+      "id": "services-wer-reporting-off",
+      "title": "Отключить очередь отчётов об ошибках Windows",
+      "description": "Служба WerSvc ставит отчёты о сбоях приложений в очередь на отправку в Microsoft. Отключение прекращает фоновую отправку отчётов; локальная диагностика сохраняется, приложения продолжают работать.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/wer/wer-overview"
+      ],
+      "actions": [
+        { "type": "service", "service_name": "WerSvc", "desired_start": "disabled", "stop_before_change": true }
+      ]
+    },
+    {
+      "id": "services-maps-broker-off",
+      "title": "Отключить брокера офлайн-карт",
+      "description": "Служба MapsBroker обслуживает офлайн-карты Windows: она скачивает обновления карт и держит индекс готовым к загрузке. Если офлайн-картами не пользуетесь, служба лишь занимает память и запускается при входе в систему. Отключение прекращает фоновое обслуживание карт; приложения, использующие офлайн-карты, перестанут их обновлять.",
+      "category": "services",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        { "type": "service", "service_name": "MapsBroker", "desired_start": "disabled", "stop_before_change": true }
+      ]
+    }
+  ]
+}

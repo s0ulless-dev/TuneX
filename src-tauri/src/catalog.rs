@@ -7,14 +7,22 @@ use crate::error::EngineError;
 use crate::models::TweakCatalog;
 
 /// Встроенные файлы каталога. Расширение ведётся через этот список.
-pub const CATALOG_FILES: &[&str] = &["tweaks/core_tweaks.json"];
+pub const CATALOG_FILES: &[&str] = &[
+    "tweaks/core_tweaks.json",
+    "tweaks/privacy_tweaks.json",
+    "tweaks/performance_tweaks.json",
+];
 
 /// Читает, объединяет и валидирует встроенный каталог твиков.
 pub fn load_embedded() -> Result<TweakCatalog, EngineError> {
     let mut tweaks = Vec::new();
     for file in CATALOG_FILES {
-        let raw = include_str!(concat!("../", "tweaks/core_tweaks.json"));
-        let _ = file; // имя файла пока совпадает с единственным элементом списка
+        let raw = match *file {
+            "tweaks/core_tweaks.json" => include_str!("../tweaks/core_tweaks.json"),
+            "tweaks/privacy_tweaks.json" => include_str!("../tweaks/privacy_tweaks.json"),
+            "tweaks/performance_tweaks.json" => include_str!("../tweaks/performance_tweaks.json"),
+            _ => continue,
+        };
         let parsed: TweakCatalog =
             serde_json::from_str(raw).map_err(|e| EngineError::Catalog(format!("{file}: {e}")))?;
         tweaks.extend(parsed.tweaks);

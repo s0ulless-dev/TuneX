@@ -1,0 +1,23 @@
+# GitHub Linguist: показываем в статистике языков только Rust.
+# Справка: https://github.com/github-linguist/linguist/blob/main/docs/overrides.md
+
+# --- Исключить фронтенд (TypeScript компилируется в JS, ручных правок нет) ---
+src/*.ts          linguist-detectable=false
+src/*.js          linguist-vendored
+src/*.js.map      linguist-vendored
+src/*.html        linguist-detectable=false
+src/*.css         linguist-detectable=false
+
+# --- Вспомогательные скрипты и утилиты ---
+tools/*           linguist-vendored
+
+# --- Конфигурация и данные, не считаются кодом ---
+*.json            linguist-vendored
+*.json linguist-detectable=false
+*.md              linguist-detectable=false
+*.txt             linguist-vendored
+package-lock.json linguist-vendored
+
+# --- Rust остаётся единственным определяемым языком ---
+src-tauri/src/*.rs  linguist-detectable
+src-tauri/build.rs  linguist-detectable
