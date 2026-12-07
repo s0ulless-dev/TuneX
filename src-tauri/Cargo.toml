@@ -1,0 +1,48 @@
+[package]
+name = "tunex"
+version = "0.1.0"
+description = "Прозрачная настройка и оптимизация Windows с резервной копией и полным откатом"
+authors = ["TuneX Contributors"]
+license = "MIT"
+repository = "https://github.com/tunex-app/TuneX"
+edition = "2021"
+rust-version = "1.77"
+
+# Библиотека вынесена отдельно, чтобы логику движка можно было покрыть тестами
+# без запуска окна приложения.
+[lib]
+name = "tunex_lib"
+path = "src/lib.rs"
+
+[[bin]]
+name = "tunex"
+path = "src/main.rs"
+# cargo test компилирует bin-цель отдельным тестовым бинарником, и линковочные
+# аргументы из build.rs (UAC-манифест) попали бы и в него; тесты должны идти
+# без повышения прав, поэтому тестовую сборку bin-цели отключаем.
+test = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+winreg = "0.56"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_ProcessStatus",
+    "Win32_System_Services",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

@@ -1,0 +1,266 @@
+{
+  "tweaks": [
+    {
+      "id": "privacy-disable-diagtrack",
+      "title": "Отключить службу диагностических данных DiagTrack",
+      "description": "Служба «Connected User Experiences and Telemetry» собирает диагностические данные и отправляет их в Microsoft. Отключение убирает фоновую отправку телеметрии. Пригодится, если на компьютере нет требований корпоративной отчётности; для работы Windows не обязательна.",
+      "category": "privacy",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "DiagTrack",
+          "desired_start": "disabled",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "privacy-telemetry-level-basic",
+      "title": "Установить минимальный уровень телеметрии",
+      "description": "Групповая политика «Разрешить телеметрию» со значением 0 («Безопасность» — минимум на изданиях Pro/Enterprise; на Home Windows интерпретирует его как самый низкий доступный уровень). Ограничивает объём данных, которые система отправляет Microsoft, средствами самой ОС.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "value_name": "AllowTelemetry",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "privacy-disable-advertising-id",
+      "title": "Отключить рекламный идентификатор",
+      "description": "Windows выдаёт приложениям общий рекламный идентификатор для подбора персонализированной рекламы. Политика запрещает его выдачу: приложения увидят нулевой идентификатор. На рекламу в браузере не влияет.",
+      "category": "privacy",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "value_name": "DisabledByGroupPolicy",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "services-disable-fax",
+      "title": "Отключить службу факсов",
+      "description": "Служба «Fax» поддерживает отправку и приём факсов. На современных компьютерах без факс-модема она не используется, поэтому её можно перевести в ручной режим: она больше не будет запускаться сама, но при необходимости факс всё ещё можно запустить вручную.",
+      "category": "services",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/fax/about-the-fax-service"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "Fax",
+          "desired_start": "manual",
+          "stop_before_change": true
+        }
+      ]
+    },
+    {
+      "id": "games-disable-gamedvr",
+      "title": "Отключить запись игр GameDVR",
+      "description": "Фоновая запись игрового процесса (клипсы, «Записать это») резервирует ресурсы даже когда вы её не используете. Твик выключает запись средствами политики и пользовательских настроек. Запись экрана сторонними программами (OBS и т.п.) продолжает работать.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/client-management/mdm/policy-csp-admx-gamedvr"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "System\\GameConfigStore",
+          "value_name": "GameDVR_Enabled",
+          "kind": "dword",
+          "desired": 0
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "value_name": "AllowGameDVR",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "games-enable-game-mode",
+      "title": "Включить игровой режим",
+      "description": "Штатный игровой режим Windows: при запуске игры система снижает приоритет фоновых задач и приостанавливает часть обновлений. Официальный механизм, включённый по умолчанию — твик гарантирует, что он не был кем-то выключен ранее.",
+      "category": "responsiveness",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/uwp/gaming/game-mode"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\GameBar",
+          "value_name": "AllowAutoGameMode",
+          "kind": "dword",
+          "desired": 1
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Software\\Microsoft\\GameBar",
+          "value_name": "AutoGameModeEnabled",
+          "kind": "dword",
+          "desired": 1
+        }
+      ]
+    },
+    {
+      "id": "games-mmcss-games-priority",
+      "title": "Приоритет мультимедийных задач MMCSS для игр",
+      "description": "Планировщик мультимедийных классов (MMCSS) резервирует долю процессора для мультимедийных потоков. Твик повышает приоритет ветки «Games» (GPU 8, CPU 6, категория Medium) — меньше микрофризов при фоновой нагрузке. Родственная настройка карточки «Сеть» управляет общим троттлингом MMCSS.",
+      "category": "responsiveness",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "value_name": "GPU Priority",
+          "kind": "dword",
+          "desired": 8
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "value_name": "Priority",
+          "kind": "dword",
+          "desired": 6
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "value_name": "Scheduling Category",
+          "kind": "string",
+          "desired": "Medium"
+        },
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games",
+          "value_name": "SFIO Priority",
+          "kind": "string",
+          "desired": "Normal"
+        }
+      ]
+    },
+    {
+      "id": "network-disable-throttling",
+      "title": "Отключить сетевое троттлинг-ограничение MMCSS",
+      "description": "Пока воспроизводится мультимедиа, Windows ограничивает пропускную способность сетевого стека для остальных приложений (по умолчанию — до 10 пакетов в миллисекунду). Значение 0xFFFFFFFF снимает ограничение полностью: закачки и стримы перестают «проседать» во время видео и игр.",
+      "category": "network",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/procthread/multimedia-class-scheduler-service"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile",
+          "value_name": "NetworkThrottlingIndex",
+          "kind": "dword",
+          "desired": 4294967295
+        }
+      ]
+    },
+    {
+      "id": "system-disable-sticky-keys",
+      "title": "Отключить залипание и переключение клавиш",
+      "description": "Убирает срабатывание залипания клавиш по пятикратному нажатию Shift и звукового переключения по удержанию Num Lock — известные случайные прерывания в играх. Сами функции доступности остаются установленными в системе, отключается только автоматическое срабатывание горячих клавиш.",
+      "category": "system",
+      "risk": "safe",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/api/winuser/ns-winuser-stickykeys"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Control Panel\\Accessibility\\StickyKeys",
+          "value_name": "Flags",
+          "kind": "string",
+          "desired": "506"
+        },
+        {
+          "type": "registry",
+          "hive": "HKCU",
+          "key_path": "Control Panel\\Accessibility\\ToggleKeys",
+          "value_name": "Flags",
+          "kind": "string",
+          "desired": "58"
+        }
+      ]
+    },
+    {
+      "id": "system-disable-hibernation",
+      "title": "Отключить гибернацию",
+      "description": "Гибернация записывает содержимое оперативной памяти в файл hiberfil.sys на диске (до 40–75 % объёма ОЗУ) и разрешает быстрый запуск. Отключение освобождает место на диске на SSD малого объёма, но убирает режим «Спящий» и ускоряет износ-статистику SSD меньшим числом больших записей. Режим сна («Сон») продолжает работать.",
+      "category": "system",
+      "risk": "advanced",
+      "references": [
+        "https://learn.microsoft.com/troubleshoot/windows-client/deployment/disable-hibernation"
+      ],
+      "actions": [
+        {
+          "type": "registry",
+          "hive": "HKLM",
+          "key_path": "SYSTEM\\CurrentControlSet\\Control\\Power",
+          "value_name": "HibernateEnabled",
+          "kind": "dword",
+          "desired": 0
+        }
+      ]
+    },
+    {
+      "id": "system-wsearch-manual",
+      "title": "Перевести индексирование поиска в ручной режим",
+      "description": "Служба «Windows Search» непрерывно индексирует файлы для поиска в меню «Пуск» и Проводнике. На ПК с SSD она заметно нагружает диск. Ручной режим останавливает постоянное индексирование, но поиск по-прежнему работает, а службу можно запустить вручную из «Служб». Полностью отключать не рекомендуем: сломается поиск в Outlook и Проводнике.",
+      "category": "system",
+      "risk": "cautious",
+      "references": [
+        "https://learn.microsoft.com/windows/win32/search/-search-indexing-process-overview"
+      ],
+      "actions": [
+        {
+          "type": "service",
+          "service_name": "WSearch",
+          "desired_start": "manual",
+          "stop_before_change": true
+        }
+      ]
+    }
+  ]
+}

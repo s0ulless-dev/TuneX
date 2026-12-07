@@ -1,0 +1,1 @@
+{"default":{"identifier":"default","description":"Разрешения основного окна TuneX. Сторонние плагины не используются.","local":true,"windows":["main"],"permissions":["core:default"]}}
